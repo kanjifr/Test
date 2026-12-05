@@ -1631,3 +1631,7 @@ a.news-card:hover { text-decoration: none; border-color: #fff; }
   .lobby-team .slots { flex-wrap: nowrap; }
   .lobby-team .row .btn { flex: 1 1 auto; }
 }
+.split-form, .split-target { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: flex-end; margin: 0.6rem 0; }
+.split-form label, .split-target label:not(.switch) { display: flex; flex-direction: column; gap: 4px; font-size: 0.85rem; font-weight: 700; }
+.split-list { list-style: none; margin: 0.4rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.2rem 1rem; max-height: 360px; overflow-y: auto; }
+.split-confirm h3 { margin: 0.8rem 0 0.4rem; font-size: 1rem; }

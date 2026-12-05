@@ -51,3 +51,26 @@ export async function deleteSeries(fd: FormData) {
   await logAdmin(me, "series.delete", `a supprimé la série « ${s.name} » (${s._count.cards} carte(s) passée(s) hors série)`);
   revalidatePath("/", "layout");
 }
+
+/** Déplace des cartes existantes vers une série (nouvelle ou existante). */
+export async function moveCardsToSeries(fd: FormData) {
+  const me = await requireStaff("manageSeries");
+  const ids = fd.getAll("ids").map(String).filter(Boolean).slice(0, 1000);
+  if (ids.length === 0) redirect(`/admin/series?err=${encodeURIComponent("Aucune carte sélectionnée.")}`);
+  let targetId = str(fd, "target", 64);
+  let targetName = "";
+  if (!targetId || targetId === "new") {
+    const name = str(fd, "newName", 40) || "Saison 2";
+    const s = await prisma.series.create({ data: { name, description: str(fd, "description", 200), inBoosters: fd.get("inBoosters") === "on" } });
+    targetId = s.id;
+    targetName = s.name;
+  } else {
+    const s = await prisma.series.findUnique({ where: { id: targetId } });
+    if (!s) redirect(`/admin/series?err=${encodeURIComponent("Série introuvable.")}`);
+    targetName = s!.name;
+  }
+  const moved = await prisma.card.updateMany({ where: { id: { in: ids } }, data: { seriesId: targetId } });
+  await logAdmin(me, "series.split", `a déplacé ${moved.count} carte(s) vers la série « ${targetName} »`);
+  revalidatePath("/", "layout");
+  redirect(`/admin/series?ok=${encodeURIComponent(`${moved.count} cartes déplacées vers « ${targetName} » ✔`)}`);
+}
